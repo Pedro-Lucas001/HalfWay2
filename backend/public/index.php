@@ -58,17 +58,22 @@ try {
     Database::connection();
 
     $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-    $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    $query = $_GET;
+    if (!empty($query['__path']) && is_string($query['__path'])) {
+        $uriPath = parse_url($query['__path'], PHP_URL_PATH) ?: '/';
+        unset($query['__path']);
+    } else {
+        $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    }
     $uriPath = rtrim($uriPath, '/') ?: '/';
 
     // Remove eventual prefixo /backend/public caso rodando sob XAMPP/Apache
     $uriPath = preg_replace('#^.*/public#', '', $uriPath) ?: '/';
-    if ($uriPath === '') {
-        $uriPath = '/';
+    if ($uriPath === '' || $uriPath === '/api/index.php') {
+        $uriPath = '/api/health';
     }
 
     $body = readJsonBody();
-    $query = $_GET;
     $user = Auth::currentUser();
 
     // Health check

@@ -41,11 +41,16 @@ final class Database
         }
 
         $rootDir = dirname(__DIR__, 2);
-        $relPath = Env::get('DB_SQLITE_PATH', '../database/halfway2.sqlite');
+        $isVercel = getenv('VERCEL') !== false || isset($_ENV['VERCEL']);
+        $defaultSqlite = $isVercel ? '/tmp/halfway2.sqlite' : '../database/halfway2.sqlite';
+        $relPath = Env::get('DB_SQLITE_PATH', $defaultSqlite);
         $dbPath = str_starts_with($relPath, '/') ? $relPath : $rootDir . '/' . $relPath;
         $dir = dirname($dbPath);
-        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
-            throw new RuntimeException("Nao foi possivel criar diretorio do banco: {$dir}");
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            $dbPath = sys_get_temp_dir() . '/halfway2.sqlite';
+            $dir = dirname($dbPath);
+        } elseif (!is_writable($dir)) {
+            $dbPath = sys_get_temp_dir() . '/halfway2.sqlite';
         }
 
         $pdo = new PDO('sqlite:' . $dbPath, null, null, [
