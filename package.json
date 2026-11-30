@@ -1,0 +1,12 @@
+{
+  "name": "halfway2",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "install:frontend": "npm --prefix frontend install --include=dev",
+    "build": "npm --prefix frontend run build"
+  }
+}

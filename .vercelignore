@@ -1,0 +1,5 @@
+tests/
+docs/
+database/*.sqlite
+frontend/node_modules/
+backend/.env
